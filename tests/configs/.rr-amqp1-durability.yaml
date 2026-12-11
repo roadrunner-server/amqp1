@@ -1,0 +1,46 @@
+version: '3'
+
+rpc:
+  listen: tcp://127.0.0.1:6013
+
+server:
+  command: "php php_test_files/jobs/jobs_ok.php"
+  relay: "pipes"
+  relay_timeout: "20s"
+
+amqp1:
+  proxied:
+    addr: "amqp://artemis:artemis@127.0.0.1:23679"
+    idle_timeout: "5s"
+  healthy:
+    addr: "amqp://artemis:artemis@127.0.0.1:5672"
+
+logs:
+  level: error
+  encoding: console
+  mode: development
+
+jobs:
+  num_pollers: 2
+  pipeline_size: 100000
+  timeout: 5
+  pool:
+    num_workers: 2
+    allocate_timeout: 60s
+    destroy_timeout: 2s
+
+  pipelines:
+    test-1:
+      driver: amqp1
+      config:
+        connection: proxied
+        address: "rr-durability-1"
+        redial_timeout: 30
+    test-2:
+      driver: amqp1
+      config:
+        connection: healthy
+        address: "rr-durability-2"
+        redial_timeout: 30
+
+  consume: ["test-1", "test-2"]

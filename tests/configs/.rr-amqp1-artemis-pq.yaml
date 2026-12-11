@@ -1,0 +1,46 @@
+version: '3'
+
+rpc:
+  listen: tcp://127.0.0.1:6611
+
+server:
+  command: "php php_test_files/jobs/jobs_pq.php"
+  relay: "pipes"
+  relay_timeout: "20s"
+
+amqp1:
+  artemis:
+    addr: "amqp://artemis:artemis@127.0.0.1:5672"
+
+logs:
+  level: error
+  encoding: console
+  mode: development
+
+jobs:
+  num_pollers: 1
+  pipeline_size: 100000
+  timeout: 10
+  pool:
+    num_workers: 1
+    allocate_timeout: 60s
+    destroy_timeout: 2s
+
+  pipelines:
+    test-1-pq:
+      driver: amqp1
+      config:
+        connection: artemis
+        address: "rr-pq-1"
+        prefetch: 10
+        priority: 1
+
+    test-2-pq:
+      driver: amqp1
+      config:
+        connection: artemis
+        address: "rr-pq-2"
+        prefetch: 10
+        priority: 2
+
+  consume: ["test-1-pq", "test-2-pq"]
