@@ -1,0 +1,71 @@
+version: '3'
+
+rpc:
+  listen: tcp://127.0.0.1:6011
+
+server:
+  command: "php php_test_files/jobs/jobs_ok.php"
+  relay: "pipes"
+  relay_timeout: "20s"
+
+amqp1:
+  artemis:
+    addr: "amqp://artemis:artemis@127.0.0.1:5672"
+
+logs:
+  level: error
+  encoding: console
+  mode: development
+
+jobs:
+  num_pollers: 2
+  pipeline_size: 100000
+  timeout: 10
+  pool:
+    num_workers: 4
+    allocate_timeout: 60s
+    destroy_timeout: 2s
+
+  pipelines:
+    test-1: { driver: amqp1, config: { connection: artemis, address: "rr-par-1" } }
+    test-2: { driver: amqp1, config: { connection: artemis, address: "rr-par-2" } }
+    test-3: { driver: amqp1, config: { connection: artemis, address: "rr-par-3" } }
+    test-4: { driver: amqp1, config: { connection: artemis, address: "rr-par-4" } }
+    test-5: { driver: amqp1, config: { connection: artemis, address: "rr-par-5" } }
+    test-6: { driver: amqp1, config: { connection: artemis, address: "rr-par-6" } }
+    test-7: { driver: amqp1, config: { connection: artemis, address: "rr-par-7" } }
+    test-8: { driver: amqp1, config: { connection: artemis, address: "rr-par-8" } }
+    test-9: { driver: amqp1, config: { connection: artemis, address: "rr-par-9" } }
+    test-10: { driver: amqp1, config: { connection: artemis, address: "rr-par-10" } }
+    test-11: { driver: amqp1, config: { connection: artemis, address: "rr-par-11" } }
+    test-12: { driver: amqp1, config: { connection: artemis, address: "rr-par-12" } }
+    test-13: { driver: amqp1, config: { connection: artemis, address: "rr-par-13" } }
+    test-14: { driver: amqp1, config: { connection: artemis, address: "rr-par-14" } }
+    test-15: { driver: amqp1, config: { connection: artemis, address: "rr-par-15" } }
+    test-16: { driver: amqp1, config: { connection: artemis, address: "rr-par-16" } }
+    test-17: { driver: amqp1, config: { connection: artemis, address: "rr-par-17" } }
+    test-18: { driver: amqp1, config: { connection: artemis, address: "rr-par-18" } }
+    test-19: { driver: amqp1, config: { connection: artemis, address: "rr-par-19" } }
+    test-20: { driver: amqp1, config: { connection: artemis, address: "rr-par-20" } }
+
+  consume:
+    - test-1
+    - test-2
+    - test-3
+    - test-4
+    - test-5
+    - test-6
+    - test-7
+    - test-8
+    - test-9
+    - test-10
+    - test-11
+    - test-12
+    - test-13
+    - test-14
+    - test-15
+    - test-16
+    - test-17
+    - test-18
+    - test-19
+    - test-20

@@ -29,6 +29,12 @@ go.work.sum
 # env file
 .env
 
+# Test artifacts
+tests/test-certs/
+tests/php_test_files/vendor/
+tests/php_test_files/composer.lock
+tests/coverage-ci/
+
 # Editor/IDE
 # .idea/
 # .vscode/

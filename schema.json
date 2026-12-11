@@ -1,0 +1,319 @@
+{
+  "$id": "https://raw.githubusercontent.com/roadrunner-server/amqp1/refs/heads/master/schema.json",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "title": "roadrunner-amqp1",
+  "description": "Valid configuration parameters for the AMQP 1.0 jobs driver plugin in RoadRunner.",
+  "definitions": {
+    "sasl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanism"
+      ],
+      "properties": {
+        "mechanism": {
+          "description": "SASL authentication mechanism.",
+          "type": "string",
+          "enum": [
+            "anonymous",
+            "plain",
+            "external",
+            "xoauth2"
+          ]
+        },
+        "username": {
+          "description": "SASL username for plain or xoauth2 authentication.",
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "description": "SASL password for plain authentication.",
+          "type": "string"
+        },
+        "identity": {
+          "description": "SASL authorization identity for external authentication.",
+          "type": "string"
+        },
+        "token": {
+          "description": "Bearer token for xoauth2 authentication.",
+          "type": "string",
+          "minLength": 1
+        },
+        "max_frame_size": {
+          "description": "Optional SASL maximum frame size override for xoauth2.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "tls": {
+      "title": "TLS Configuration",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "TLS configuration options for AMQP 1.0.",
+      "properties": {
+        "root_ca": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/http/refs/heads/master/schema.json#/$defs/SSL/properties/root_ca"
+        },
+        "cert": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/http/refs/heads/master/schema.json#/$defs/SSL/properties/cert"
+        },
+        "key": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/http/refs/heads/master/schema.json#/$defs/SSL/properties/key"
+        },
+        "server_name": {
+          "description": "TLS ServerName override for certificate verification and SNI.",
+          "type": "string",
+          "minLength": 1
+        },
+        "insecure_skip_verify": {
+          "description": "Skip TLS certificate verification. Use only for local testing.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "dependentRequired": {
+        "cert": [
+          "key"
+        ],
+        "key": [
+          "cert"
+        ]
+      }
+    },
+    "sender": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Configuration options for the AMQP 1.0 sender link.",
+      "properties": {
+        "address": {
+          "description": "Target address for outgoing messages. Overrides top-level address.",
+          "type": "string",
+          "minLength": 1
+        },
+        "anonymous": {
+          "description": "Attach an anonymous sender link and route each message via x-to header or fallback sender address.",
+          "type": "boolean",
+          "default": false
+        },
+        "capabilities": {
+          "description": "Target capabilities requested during link attach. Defaults to [\"queue\"] for non-anonymous senders to select point-to-point queue routing on brokers such as ActiveMQ Artemis; RabbitMQ 4.x ignores it. Set [] to omit capabilities.",
+          "type": "array",
+          "default": [
+            "queue"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "durability": {
+          "description": "Target terminus durability policy.",
+          "type": "string",
+          "enum": [
+            "none",
+            "configuration",
+            "unsettled_state"
+          ],
+          "default": "none"
+        },
+        "durable": {
+          "description": "Mark published messages as durable.",
+          "type": "boolean",
+          "default": true
+        },
+        "ttl": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/roadrunner/refs/heads/master/schemas/config/3.0.schema.json#/definitions/Duration"
+        },
+        "delay_annotation": {
+          "description": "Message annotation key and encoding used for delayed delivery.",
+          "type": "string",
+          "enum": [
+            "x-opt-delivery-time",
+            "x-opt-delivery-delay",
+            "x-opt-scheduled-enqueue-time",
+            "none"
+          ],
+          "default": "x-opt-delivery-time"
+        }
+      }
+    },
+    "receiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Configuration options for the AMQP 1.0 receiver link.",
+      "properties": {
+        "address": {
+          "description": "Source address for incoming messages. Overrides top-level address.",
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "description": "Source capabilities requested during link attach. Defaults to [\"queue\"] to select point-to-point queue routing on brokers such as ActiveMQ Artemis; RabbitMQ 4.x ignores it. Set [] to omit capabilities.",
+          "type": "array",
+          "default": [
+            "queue"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "durability": {
+          "description": "Source terminus durability policy.",
+          "type": "string",
+          "enum": [
+            "none",
+            "configuration",
+            "unsettled_state"
+          ],
+          "default": "none"
+        },
+        "expiry_policy": {
+          "description": "Source terminus expiry policy.",
+          "type": "string",
+          "enum": [
+            "link_detach",
+            "session_end",
+            "connection_close",
+            "never"
+          ],
+          "default": "session_end"
+        },
+        "link_name": {
+          "description": "Receiver link name. Defaults to roadrunner-<uuid>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "selector": {
+          "description": "AMQP 1.0 selector filter expression (apache.org:selector-filter:string).",
+          "type": "string",
+          "minLength": 1
+        },
+        "requeue_on_fail": {
+          "description": "Settle Nack with Modified(DeliveryFailed=true) instead of Rejected.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "connection"
+      ],
+      "additionalProperties": false,
+      "description": "Configuration options for an AMQP 1.0 pipeline.",
+      "properties": {
+        "connection": {
+          "description": "Name of the AMQP 1.0 connection under amqp1.",
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "description": "Default AMQP 1.0 node address for both sender and receiver links.",
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/jobs/refs/heads/master/schema.json#/definitions/PipelineProperties/priority"
+        },
+        "prefetch": {
+          "$ref": "https://raw.githubusercontent.com/roadrunner-server/jobs/refs/heads/master/schema.json#/definitions/PipelineProperties/prefetch"
+        },
+        "redial_timeout": {
+          "description": "Redial timeout in seconds. Zero uses the default of 60 seconds.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 60
+        },
+        "sender": {
+          "$ref": "#/definitions/sender"
+        },
+        "receiver": {
+          "$ref": "#/definitions/receiver"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "address"
+          ]
+        },
+        {
+          "required": [
+            "sender"
+          ]
+        },
+        {
+          "required": [
+            "receiver"
+          ]
+        }
+      ]
+    },
+    "pipeline": {
+      "type": "object",
+      "required": [
+        "driver",
+        "config"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "driver": {
+          "type": "string",
+          "enum": [
+            "amqp1"
+          ]
+        },
+        "config": {
+          "$ref": "#/definitions/config"
+        }
+      }
+    },
+    "driver": {
+      "type": "object",
+      "description": "Named connection configurations for the AMQP 1.0 driver.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "addr"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "addr": {
+            "title": "AMQP 1.0 Broker URI",
+            "description": "AMQP 1.0 URI (amqp://, amqps://, or amqp+ssl://).",
+            "type": "string",
+            "minLength": 1
+          },
+          "hostname": {
+            "description": "Hostname sent in the AMQP open frame (for example vhost:/ for RabbitMQ 4.x).",
+            "type": "string",
+            "minLength": 1
+          },
+          "container_id": {
+            "description": "Container ID sent in the AMQP open frame.",
+            "type": "string",
+            "minLength": 1
+          },
+          "idle_timeout": {
+            "$ref": "https://raw.githubusercontent.com/roadrunner-server/roadrunner/refs/heads/master/schemas/config/3.0.schema.json#/definitions/Duration"
+          },
+          "max_frame_size": {
+            "description": "Maximum AMQP frame size in bytes (minimum 512).",
+            "type": "integer",
+            "minimum": 512,
+            "default": 65536
+          },
+          "sasl": {
+            "$ref": "#/definitions/sasl"
+          },
+          "tls": {
+            "$ref": "#/definitions/tls"
+          }
+        }
+      }
+    }
+  }
+}

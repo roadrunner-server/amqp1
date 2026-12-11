@@ -1,0 +1,58 @@
+version: '3'
+
+rpc:
+  listen: tcp://127.0.0.1:6012
+
+server:
+  command: "php php_test_files/jobs/jobs_ok.php"
+  relay: "pipes"
+  relay_timeout: "20s"
+
+amqp1:
+  rabbitmq:
+    addr: "amqp://guest:guest@127.0.0.1:5673"
+    hostname: "vhost:/"
+
+logs:
+  level: error
+  encoding: console
+  mode: development
+
+jobs:
+  num_pollers: 2
+  pipeline_size: 100000
+  timeout: 10
+  pool:
+    num_workers: 4
+    allocate_timeout: 60s
+    destroy_timeout: 2s
+
+  pipelines:
+    rmq-direct:
+      driver: amqp1
+      config:
+        connection: rabbitmq
+        address: "/queues/rr-amqp1-direct"
+        prefetch: 20
+        priority: 1
+
+    rmq-exchange:
+      driver: amqp1
+      config:
+        connection: rabbitmq
+        prefetch: 20
+        priority: 2
+        sender:
+          address: "/exchanges/rr-amqp1-ex/route"
+        receiver:
+          address: "/queues/rr-amqp1-bound"
+
+    rmq-quorum-delay:
+      driver: amqp1
+      config:
+        connection: rabbitmq
+        address: "/queues/rr-amqp1-quorum"
+        sender:
+          delay_annotation: "x-opt-delivery-time"
+
+  consume: ["rmq-direct", "rmq-exchange", "rmq-quorum-delay"]

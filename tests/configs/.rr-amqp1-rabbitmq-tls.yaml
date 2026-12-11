@@ -1,0 +1,41 @@
+version: '3'
+
+rpc:
+  listen: tcp://127.0.0.1:6112
+
+server:
+  command: "php php_test_files/jobs/jobs_ok.php"
+  relay: "pipes"
+  relay_timeout: "20s"
+
+amqp1:
+  rabbitmq_tls:
+    addr: "amqps://guest:guest@127.0.0.1:5677"
+    hostname: "vhost:/"
+    tls:
+      root_ca: "test-certs/rootCA.pem"
+      cert: "test-certs/client.pem"
+      key: "test-certs/client-key.pem"
+
+logs:
+  level: error
+  encoding: console
+  mode: development
+
+jobs:
+  num_pollers: 2
+  pipeline_size: 100000
+  timeout: 10
+  pool:
+    num_workers: 2
+    allocate_timeout: 60s
+    destroy_timeout: 2s
+
+  pipelines:
+    rmq-tls:
+      driver: amqp1
+      config:
+        connection: rabbitmq_tls
+        address: "/queues/rr-amqp1-tls"
+
+  consume: ["rmq-tls"]
