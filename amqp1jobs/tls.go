@@ -11,9 +11,7 @@ import (
 func initTLS(cfg *TLS, tlsCfg *tls.Config) error {
 	const op = errors.Op("amqp1_init_tls")
 
-	if cfg.InsecureSkipVerify {
-		tlsCfg.InsecureSkipVerify = true
-	}
+	tlsCfg.InsecureSkipVerify = cfg.InsecureSkipVerify
 
 	if cfg.Cert != "" && cfg.Key != "" {
 		cert, err := tls.LoadX509KeyPair(cfg.Cert, cfg.Key)
