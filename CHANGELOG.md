@@ -1,8 +1,10 @@
 # Changelog
 
-## [6.1.0](https://github.com/roadrunner-server/amqp1/compare/v6.0.0...v6.1.0) (2026-12-15)
+## 6.1.0 (2026-12-15)
 
+### 🎯 Core
 
-### Features
-
-* add AMQP 1.0 jobs driver plugin ([#1](https://github.com/roadrunner-server/amqp1/issues/1)) ([d75ed7b](https://github.com/roadrunner-server/amqp1/commit/d75ed7bf73f1f276b2331da29a194a43b0680e428be6e85467ada1ae9d563cf8))
+- ✨ The **AMQP 1.0 Jobs driver** (`amqp1`) works with Apache ActiveMQ Artemis and RabbitMQ 4.x. The existing `amqp` driver handles AMQP 0.9.1. See [PR #1](https://github.com/roadrunner-server/amqp1/pull/1) and [RoadRunner #1990](https://github.com/roadrunner-server/roadrunner/issues/1990).
+- ✨ Use **named connections** to share a broker across pipelines. Configure a broker under `amqp1`. Set `driver: amqp1` and select the connection with `config.connection`. Use a shared `address` or set separate sender and receiver addresses. See the [configuration examples](https://github.com/roadrunner-server/amqp1#configuration-examples).
+- ✨ Workers can **acknowledge, reject or requeue jobs**. The driver restores AMQP links when it reconnects to the broker.
+- 📦 The **Go dependencies** include `Azure/go-amqp` `v1.7.0`, `api-plugins/v6` `v6.0.0` and OpenTelemetry `v1.48.0`.
