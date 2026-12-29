@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.1.1 (2026-12-29)
+
+### 🎯 Core
+
+- 📦 **Dependencies and CI**: Update `github.com/roadrunner-server/events` to `v1.1.1`, `github.com/roadrunner-server/endure/v2` to `v2.7.3`, refresh test dependencies, and update GitHub Actions workflows.
+
 ## 6.1.0 (2026-12-15)
 
 ### 🎯 Core
