@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.1](https://github.com/roadrunner-server/amqp1/compare/v6.1.0...v6.1.1) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **deps:** update events and endure ([aa993c9](https://github.com/roadrunner-server/amqp1/commit/aa993c98688871d6f2747b7730d5521c4979b4361bc26c6375a7518ba620c973))
+
 ## 6.1.0 (2026-12-15)
 
 ### 🎯 Core
