@@ -1,11 +1,10 @@
 # Changelog
 
-## [6.1.1](https://github.com/roadrunner-server/amqp1/compare/v6.1.0...v6.1.1) (2026-12-29)
+## 6.1.1 (2026-12-29)
 
+### 🎯 Core
 
-### Miscellaneous Chores
-
-* **deps:** update events and endure ([aa993c9](https://github.com/roadrunner-server/amqp1/commit/aa993c98688871d6f2747b7730d5521c4979b4361bc26c6375a7518ba620c973))
+- 📦 **Dependencies and CI**: Update `github.com/roadrunner-server/events` to `v1.1.1`, `github.com/roadrunner-server/endure/v2` to `v2.7.3`, refresh test dependencies, and update GitHub Actions workflows.
 
 ## 6.1.0 (2026-12-15)
 
